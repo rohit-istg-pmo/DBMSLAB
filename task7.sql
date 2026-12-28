@@ -40,25 +40,47 @@ SELECT E1.* FROM EMP E1
 ORDER BY E1.SAL;
 
 6. Display the names of employees who did not change their job at least once. 
-(Use Set Operators) 
-
-SELECT ENAME FROM EMP WHERE EMPNO IN (
- SELECT EMPNO
- FROM EMP_HISTORY
- WHERE PREV_JOB = CURR_JOB
+(Use Set Operators)
+ SELECT ENAME
+FROM EMP
+WHERE EMPNO IN (
+    SELECT EMPNO FROM EMP
+    MINUS
+    SELECT EMPNO FROM EMP_HISTORY
 );
+
 
 7. Display the names of employees whose current job_id is same as their 
 previous one. (Use Set Operators)
+ 
+SELECT ENAME
+FROM EMP
+WHERE EMPNO IN (
+    SELECT EMPNO
+    FROM (
+        SELECT PREV_JOB, EMPNO
+        FROM EMP_HISTORY
 
-SELECT PREV_JOB, EMPNO FROM EMP_HISTORY
-INTERSECT
-SELECT CURR_JOB, EMPNO FROM EMP_HISTORY;
+        INTERSECT
+
+        SELECT CURR_JOB, EMPNO
+        FROM EMP_HISTORY
+    )
+);
+
 
 8. Display the names of employees with their current and previous job details. 
 (Use Set Operators)
 
-SELECT E.ENAME,H.PREV_JOB,H.CURR_JOB FROM EMP E
+SELECT E.ENAME, H.PREV_JOB AS JOB
+FROM EMP E
+JOIN EMP_HISTORY H
+ON E.EMPNO = H.EMPNO
+
+UNION ALL
+
+SELECT E.ENAME, H.CURR_JOB AS JOB
+FROM EMP E
 JOIN EMP_HISTORY H
 ON E.EMPNO = H.EMPNO;
 
